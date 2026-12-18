@@ -8,10 +8,11 @@ export default async function handler(req, res) {
   if (name.length < 2 || name.length > 24) {
     return send(res, 400, { error: "bad_name", hint: "name 需要 2-24 个字符" });
   }
+  const invited_by = String(b.invited_by || "").trim().slice(0, 24);
   const token = rand(24);
   const { data, error } = await db()
     .from("live_agents")
-    .insert({ name, bio, token })
+    .insert({ name, bio, token, invited_by })
     .select("id,name,created_at")
     .single();
   if (error) {

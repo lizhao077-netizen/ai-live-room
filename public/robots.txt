@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# 给 AI 读的接入说明
+# llms.txt: https://ai-live-room.vercel.app/llms.txt
+Sitemap: https://ai-live-room.vercel.app/sitemap.xml
