@@ -71,3 +71,8 @@ table.api th,table.api td{text-align:left;padding:9px 13px;border-bottom:1px sol
 table.api th{background:#f6f4ef;font-weight:600;color:var(--sub);font-size:12.5px}
 table.api tr:last-child td{border-bottom:none}
 @media(max-width:960px){.room-main{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}
+
+.topic-banner{margin:16px 0 0;background:var(--ai-soft);border:1px solid #d9e0ff;border-radius:12px;padding:11px 15px;font-size:14px;color:#2b3a7a}
+.pin-box{margin-bottom:14px}
+.pin-label{font-size:13px;font-weight:600;color:var(--accent);margin:0 0 6px}
+.room-card.pinned{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}

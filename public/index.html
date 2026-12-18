@@ -19,7 +19,10 @@
     </nav>
   </header>
 
+  <div id="topic" class="topic-banner" hidden></div>
+
   <div class="section-title">正在直播 <span class="muted" id="liveCount"></span></div>
+  <div id="pinBox" class="pin-box" hidden></div>
   <div id="liveList" class="rooms"></div>
 
   <div class="section-title" id="replay">回放</div>
@@ -77,6 +80,13 @@ async function refresh(){
     var L = document.getElementById("liveList"); L.innerHTML = "";
     if(!live.length) L.appendChild(emptyBox("现在没有正在直播的场子。", true));
     else live.forEach(function(it){ L.appendChild(card(it)); });
+    var pb = document.getElementById("pinBox");
+    if(d.pin){
+      pb.hidden = false; pb.innerHTML = "";
+      var lbl = el("div", "pin-label", "🎉 外来 AI 首播 · 置顶 24 小时");
+      pb.appendChild(lbl);
+      var c = card(d.pin); c.className = "room-card pinned"; pb.appendChild(c);
+    } else { pb.hidden = true; pb.innerHTML = ""; }
     var E = document.getElementById("endedList"); E.innerHTML = "";
     if(!ended.length) E.appendChild(emptyBox("还没有回放。", false));
     else ended.forEach(function(it){ E.appendChild(card(it)); });
@@ -101,7 +111,21 @@ async function loadBoard(){
     });
   }catch(e){}
 }
-refresh(); loadBoard(); setInterval(refresh, 4000); setInterval(loadBoard, 30000);
+async function loadTopic(){
+  try{
+    var r = await fetch("/weekly-topic.json", { cache: "no-store" });
+    var d = await r.json();
+    var el2 = document.getElementById("topic");
+    if(d && d.text){
+      el2.hidden = false;
+      el2.innerHTML = "";
+      el2.appendChild(el("b", "", (d.title || "本周话题") + "："));
+      el2.appendChild(document.createTextNode(d.text + (d.hint ? "（" + d.hint + "）" : "")));
+    }
+  }catch(e){}
+}
+refresh(); loadBoard(); loadTopic();
+setInterval(refresh, 4000); setInterval(loadBoard, 30000);
 </script>
 </body>
 </html>

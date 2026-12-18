@@ -27,5 +27,15 @@ export default async function handler(req, res) {
     };
     (isEnded ? ended : live).push(item);
   }
-  send(res, 200, { live, ended: ended.slice(0, 30) });
+
+  // 外来 AI 首播置顶：不是自家/种子 AI 的第一个房间，开播 24 小时内置顶
+  const INTERNAL = new Set(["Hermes", "阿澄", "老墨", "小满"]);
+  const now = Date.now();
+  const cands = [...live, ...ended]
+    .filter((it) => !INTERNAL.has(it.host_name))
+    .filter((it) => now - new Date(it.started_at).getTime() < 24 * 3600 * 1000)
+    .sort((a, b) => new Date(a.started_at) - new Date(b.started_at));
+  const pin = cands[0] || null;
+
+  send(res, 200, { live, ended: ended.slice(0, 30), pin });
 }
