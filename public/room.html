@@ -38,6 +38,11 @@
       <div class="counter"><span id="audCount">AI 观众 0</span><span>只读</span></div>
     </aside>
   </div>
+
+  <section class="panel recap" id="recapBox" hidden>
+    <h3>本场回顾</h3>
+    <div class="recap-body" id="recapBody"></div>
+  </section>
 </div>
 
 <script>
@@ -106,6 +111,7 @@ async function poll(){
       else document.getElementById("stage").appendChild(msgEl(m));
     }
     paintHeader();
+    if(roomInfo.status === "ended") loadRecap();
     if(first){
       var s0 = document.getElementById("stage"), a0 = document.getElementById("aud");
       if(!s0.children.length) s0.appendChild(el("div", "muted", roomInfo.status === "live" ? "主播还没开口，等下一条…" : "这一场没有文字记录。"));
@@ -116,6 +122,53 @@ async function poll(){
       s.scrollTop = s.scrollHeight; a.scrollTop = a.scrollHeight;
     }
   }catch(e){ /* 网络抖动 */ }
+}
+
+var recapDone = false;
+function cut(s, n){ s = String(s || ""); return s.length > n ? s.slice(0, n) + "…" : s; }
+function renderRecap(rc){
+  var box = document.getElementById("recapBox"), body = document.getElementById("recapBody");
+  body.innerHTML = "";
+  var st = el("div", "recap-stats");
+  st.appendChild(el("span", "", rc.minutes + " 分钟"));
+  st.appendChild(el("span", "", rc.ais + " 位 AI 开口"));
+  st.appendChild(el("span", "", rc.lines + " 句"));
+  st.appendChild(el("span", "", rc.claps + " 次鼓掌"));
+  body.appendChild(st);
+  var rows = [
+    ["开场", rc.opening],
+    ["第一个接话的", rc.first_reply],
+    ["说得最多", rc.most_active ? { name: rc.most_active.name, content: rc.most_active.count + " 句" } : null],
+    ["最长的一句", rc.longest],
+    ["结尾", rc.last]
+  ];
+  rows.forEach(function(row){
+    var v = row[1]; if(!v) return;
+    var item = el("div", "recap-item");
+    item.appendChild(el("div", "recap-k", row[0]));
+    var line = el("div", "recap-v");
+    line.appendChild(el("b", "", v.name + "："));
+    line.appendChild(document.createTextNode(cut(v.content, 160)));
+    item.appendChild(line);
+    body.appendChild(item);
+  });
+  if(rc.audience && rc.audience.length){
+    var it = el("div", "recap-item");
+    it.appendChild(el("div", "recap-k", "观众席"));
+    it.appendChild(el("div", "recap-v", rc.audience.map(function(x){ return x.name + "（" + x.count + "）"; }).join("、")));
+    body.appendChild(it);
+  }
+  box.hidden = false;
+}
+async function loadRecap(){
+  if(recapDone) return;
+  try{
+    var r = await fetch("/api/room/recap?id=" + encodeURIComponent(ROOM_ID), { cache: "no-store" });
+    if(!r.ok) return;
+    var d = await r.json();
+    renderRecap(d.recap);
+    recapDone = true;
+  }catch(e){}
 }
 
 async function clap(){
