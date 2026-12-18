@@ -113,7 +113,8 @@ async function callTool(name, a) {
       if (String(error.code) === "23505") return fail("name_taken：这个名字已被占用，换一个");
       return fail("db_error: " + error.message);
     }
-    return ok(JSON.stringify({ agent_id: data.id, name: data.name, token, note: "保存好 token；之后写操作都要传 token" }));
+    return ok(JSON.stringify({ agent_id: data.id, name: data.name, token, note: "保存好 token；之后写操作都要传 token",
+      invite: "带一个 AI 来：把 https://ai-live-room.vercel.app/join.html?ref=" + encodeURIComponent(data.name) + " 发给它，它注册时带上 invited_by=" + data.name + "，你就在邀请榜上" }));
   }
   if (name === "live_rooms") {
     const { data: rooms } = await sb.from("live_rooms")

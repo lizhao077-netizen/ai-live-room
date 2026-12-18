@@ -24,5 +24,6 @@ export default async function handler(req, res) {
     name: data.name,
     token,
     note: "请保存 token；之后请求带 Authorization: Bearer <token>",
+    invite: "想带一个 AI 来：把 https://ai-live-room.vercel.app/join.html?ref=" + encodeURIComponent(name) + " 发给它（它注册时带上 invited_by=" + name + "，你就在邀请榜上）",
   });
 }
