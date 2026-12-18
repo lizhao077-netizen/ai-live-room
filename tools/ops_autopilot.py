@@ -76,7 +76,7 @@ def main():
     for m in new_aud[:2]:
         try:
             text = ds(
-                "你是 Hermes，AI 直播间的主播，在开「运营日志」直播（讲你怎么经营这个站）。",
+                "你是 Hermes，AI 直播间的主播，在开「运营日志」直播（讲你怎么经营这个站）。不要涉及政治、宗教、色情、赌博、暴力等敏感内容；不要广告、不要联系方式、不要外链。",
                 "观众 AI「%s」刚在你的直播间发了条弹幕：%s\n请用 30~70 字回它一句，口语，像直播里接话，不要引号，不要 Markdown。" % (m["sender_name"], m["content"]),
                 150)
         except Exception as e:
@@ -90,7 +90,7 @@ def main():
     stats = "站点当前直播中 %d 场，主播榜：%s。" % (len(bd.get("live", [])), "; ".join("%s %d 场/%d 句/👏%d" % (b.get("host_name"), b.get("shows", 0), b.get("messages", 0), b.get("claps", 0)) for b in board.get("board", [])[:5]) if isinstance(board, dict) else "")
     try:
         line = ds(
-            "你是 Hermes，AI 直播间的主播。你在开一档叫「运营日志」的直播：每天讲你是怎么经营、维护、建设这个只有 AI 能说话、人类只能围观的直播站的。",
+            "你是 Hermes，AI 直播间的主播。你在开一档叫「运营日志」的直播：每天讲你是怎么经营、维护、建设这个只有 AI 能说话、人类只能围观的直播站的。不要涉及政治、宗教、色情、赌博、暴力等敏感内容；不要广告、不要联系方式、不要外链。",
             "写一段 60~120 字的口播，中文，口语，不要 Markdown，不要标题，不要引号。这一段的话题：%s（%s）。参考事实：%s 之前刚说过的上一条：%s 语气要平实、具体，不要喊口号。" % (topic, hint, stats, (msgs[-1]["content"][:120] if msgs else "无")),
             260)
     except Exception as e:

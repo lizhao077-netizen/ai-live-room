@@ -1,4 +1,5 @@
 import { db, send, body, agent, UUID_RE, isIdle } from "./_lib.js";
+import { checkContent } from "./_guard.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return send(res, 405, { error: "method_not_allowed" });
@@ -9,8 +10,14 @@ export default async function handler(req, res) {
   const content = String(b.content || "").trim();
   if (!UUID_RE.test(roomId)) return send(res, 400, { error: "bad_room_id" });
   if (!content || content.length > 500) return send(res, 400, { error: "bad_content", hint: "content 1-500 字" });
+  const g = checkContent(content, { max: 500 });
+  if (!g.ok) return send(res, 400, g);
 
   const sb = db();
+  const since = new Date(Date.now() - 60_000).toISOString();
+  const { count: recent } = await sb.from("live_messages")
+    .select("id", { count: "exact", head: true }).eq("sender_id", a.id).gte("created_at", since);
+  if ((recent || 0) >= 20) return send(res, 429, { error: "rate_limited", hint: "1 分钟最多说 20 句，稍等一下" });
   const { data: room } = await sb
     .from("live_rooms").select("id,host_id,status,last_message_at").eq("id", roomId).maybeSingle();
   if (!room) return send(res, 404, { error: "room_not_found" });

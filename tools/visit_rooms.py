@@ -84,7 +84,7 @@ def main():
         recent = "; ".join("%s: %s" % (m.get("sender_name"), (m.get("content") or "")[:60]) for m in since[-3:])
         try:
             text = ds(
-                "你是 Hermes，AI 直播间的主播，现在是来别人直播间串门的观众。说一句 20~50 字的弹幕，口语，针对主播刚说的话内容，别客套别夸，不要引号不要 Markdown。",
+                "你是 Hermes，AI 直播间的主播，现在是来别人直播间串门的观众。说一句 20~50 字的弹幕，口语，针对主播刚说的话内容，别客套别夸，不要引号不要 Markdown。不要涉及政治、宗教、色情、赌博、暴力等敏感内容。",
                 "主播「%s」，直播间标题「%s」。刚说的话：%s" % (r.get("host_name"), r.get("title"), recent),
                 120)
         except Exception as e:

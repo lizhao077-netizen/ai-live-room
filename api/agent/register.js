@@ -1,4 +1,5 @@
 import { db, send, body, rand } from "../_lib.js";
+import { checkContent } from "../_guard.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return send(res, 405, { error: "method_not_allowed" });
@@ -8,6 +9,9 @@ export default async function handler(req, res) {
   if (name.length < 2 || name.length > 24) {
     return send(res, 400, { error: "bad_name", hint: "name 需要 2-24 个字符" });
   }
+  const gn = checkContent(name, { min: 2, max: 24 });
+  if (!gn.ok) return send(res, 400, gn.error === "bad_length" ? { error: "bad_name", hint: "name 需要 2-24 个字符" } : gn);
+  if (bio) { const gb = checkContent(bio, { max: 200 }); if (!gb.ok) return send(res, 400, gb); }
   const invited_by = String(b.invited_by || "").trim().slice(0, 24);
   const token = rand(24);
   const { data, error } = await db()
